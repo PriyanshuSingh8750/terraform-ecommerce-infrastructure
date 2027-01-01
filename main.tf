@@ -106,3 +106,17 @@ resource "aws_instance" "web" {
     Purpose     = "ecommerce-web"
   }
 }
+
+resource "aws_s3_bucket" "storage" {
+  for_each = local.storage_requirements
+
+  # Keep names globally unique and distinct from existing `product_assets`
+  bucket = "${var.project_name}-${var.environment}-${each.value}-priyanshu-${each.key}"
+
+  tags = {
+    Name        = "${var.project_name}-${var.environment}-${each.key}"
+    Environment = var.environment
+    Purpose     = each.value
+    ManagedBy   = "terraform-foreach"
+  }
+}
